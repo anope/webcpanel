@@ -1,0 +1,59 @@
+name: Build
+on:
+  pull_request:
+  push:
+  schedule:
+    - cron: 0 0 * * 0
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout Anope
+        uses: actions/checkout@v7
+        with:
+          repository: anope/anope
+          ref: 2.2
+
+      - name: Checkout webcpanel
+        uses: actions/checkout@v7
+        with:
+          path: modules/webcpanel
+
+      - name: Install dependencies
+        run: |-
+          sudo apt-get --update install --assume-yes --no-install-recommends \
+            clang \
+            g++ \
+            git \
+            ninja-build
+
+      - name: Run CMake
+        env:
+          CC: ${{ matrix.compiler.cc }}
+          CXX: ${{ matrix.compiler.cxx }}
+          CXXFLAGS: -Werror
+        run: |-
+          cmake -B "build" \
+                -D "CMAKE_BUILD_TYPE=Debug" \
+                -D "INSTDIR=${{ github.workspace }}/run" \
+                -G "Ninja" \
+                -Wdeprecated \
+                -Wdev
+
+      - name: Build and install
+        env:
+          VERBOSE: ${{ runner.debug }}
+        run: |-
+          ninja -C "build" ${{ runner.debug == '1' && '-v' || '' }} install
+
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - cc: clang
+            cxx: clang++
+          - cc: gcc
+            cxx: g++
