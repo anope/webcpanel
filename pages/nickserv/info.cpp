@@ -27,13 +27,10 @@ bool WebCPanel::NickServ::Info::OnRequest(HTTP::Provider *server, const Anope::s
 		{
 			if (email != na->nc->email)
 			{
-				if (!Mail::Validate(email))
-					replacements["ERRORS"] = "Invalid email";
-				else
-				{
-					na->nc->email = email;
-					replacements["MESSAGES"] = "Email updated";
-				}
+				// We need to use the command for this because modules might want to block it.
+				std::vector<Anope::string> params;
+				params.push_back(email);
+				WebPanel::RunCommand(client, na->nc->display, na->nc, "NickServ", "nickserv/set/email", params, replacements);
 			}
 		}
 		const Anope::string post_greet = WebPanel::GetRequestData(message.post_data, "greet");
