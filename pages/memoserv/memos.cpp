@@ -44,7 +44,7 @@ bool WebCPanel::MemoServ::Memos::OnRequest(HTTP::Provider *server, const Anope::
 	else
 	{
 		ci = ChannelInfo::Find(chname);
-		if (ci)
+		if (ci && ci->AccessFor(na->nc).HasPriv("MEMO"))
 		{
 			replacements["MESSAGES"] = "Displaying the memos for " + chname + ".";
 			mi = &ci->memos;
